@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Yoto Icon Studio</title>
+    <style>
+        :root {
+            --yoto-orange: #ff3e00;
+            --yoto-navy: #00173c;
+            --bg-color: #f9f7f2;
+            --card-bg: #ffffff;
+            --text-muted: #6b7280;
+        }
+
+        body { 
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding: 40px 20px; 
+            background-color: var(--bg-color); 
+            color: var(--yoto-navy);
+        }
+
+        .container { 
+            background: var(--card-bg); 
+            padding: 40px; 
+            border-radius: 30px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); 
+            text-align: center; 
+            width: 100%;
+            max-width: 550px; 
+        }
+
+        h1 { font-size: 28px; margin-bottom: 5px; font-weight: 800; letter-spacing: -0.5px; }
+        p.subtitle { color: var(--text-muted); margin-bottom: 30px; font-size: 15px; }
+
+        .upload-container {
+            position: relative;
+            width: 100%;
+            height: 120px;
+            border: 2px dashed #ddd;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            margin-bottom: 25px;
+        }
+        
+        .upload-container:hover {
+            border-color: var(--yoto-orange);
+            background-color: #fffcfb;
+            transform: translateY(-2px);
+        }
+
+        .upload-container input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .upload-text { font-weight: bold; color: var(--yoto-orange); pointer-events: none; }
+        .upload-subtext { font-size: 12px; color: #999; margin-top: 5px; pointer-events: none; }
+
+        .grid { display: flex; justify-content: space-between; margin: 30px 0; gap: 12px; }
+        
+        .version { 
+            cursor: pointer; 
+            border: 4px solid #f3f3f3; 
+            border-radius: 20px; 
+            padding: 12px; 
+            background: #111; 
+            flex: 1; 
+            transition: all 0.2s ease;
+        }
+        
+        .version.selected { border-color: var(--yoto-orange); background: #000; }
+
+        canvas { image-rendering: pixelated; width: 100%; border-radius: 4px; display: block; }
+
+        .label { font-size: 10px; font-weight: 800; margin-top: 10px; color: #777; letter-spacing: 1px; }
+        .selected .label { color: var(--yoto-orange); }
+
+        .controls-card { 
+            background: #fdfdfd; 
+            padding: 25px; 
+            border-radius: 20px; 
+            margin-bottom: 20px; 
+            text-align: left; 
+            border: 1px solid #eee; 
+        }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 11px; font-weight: 800; color: #888; margin-bottom: 8px; text-transform: uppercase; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input[type="range"] { width: 100%; accent-color: var(--yoto-orange); cursor: pointer; }
+
+        button.download-btn { 
+            background: var(--yoto-orange); 
+            color: white; 
+            border: none; 
+            padding: 18px; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-weight: 800; 
+            width: 100%; 
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        /* BEST PRACTICES SECTION */
+        .best-practices {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        .best-practices h3 { font-size: 16px; margin-top: 0; margin-bottom: 15px; color: var(--yoto-navy); }
+        .tip { display: flex; gap: 10px; margin-bottom: 12px; font-size: 13px; line-height: 1.5; color: #475569; }
+        .tip-bullet { color: var(--yoto-orange); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Yoto Studio</h1>
+    <p class="subtitle">Pixel-perfect icons for your Yoto Player.</p>
+    
+    <div class="upload-container">
+        <input type="file" id="upload" accept="image/*">
+        <div class="upload-text">Select a Photo</div>
+        <div class="upload-subtext">Drag & drop your image here</div>
+    </div>
+
+    <div class="controls-card">
+        <div class="input-group">
+            <label>Icon Filename</label>
+            <input type="text" id="fileName" placeholder="Enter name...">
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+            <input type="checkbox" id="removeBg" style="width: 18px; height: 18px; accent-color: var(--yoto-orange);">
+            <span style="font-weight: bold; font-size: 14px;">Background Removal</span>
+        </div>
+        
+        <div class="input-group" style="margin-bottom:0;">
+            <label>Sensitivity</label>
+            <input type="range" id="tolerance" min="0" max="150" value="45">
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="version selected" id="v0" onclick="setMode(0)">
+            <canvas id="c0" width="16" height="16"></canvas>
+            <div class="label">BALANCED</div>
+        </div>
+        <div class="version" id="v1" onclick="setMode(1)">
+            <canvas id="c1" width="16" height="16"></canvas>
+            <div class="label">HARD EDGE</div>
+        </div>
+        <div class="version" id="v2" onclick="setMode(2)">
+            <canvas id="c2" width="16" height="16"></canvas>
+            <div class="label">VIBRANT</div>
+        </div>
+    </div>
+
+    <button id="download" class="download-btn">Download Icon</button>
+
+    <div class="best-practices">
+        <h3>Pro Tips for Clarity</h3>
+        <div class="tip">
+            <span class="tip-bullet">1.</span>
+            <span><strong>Contrast is King:</strong> Use images with a strong silhouette. Blurry backgrounds make for muddy icons.</span>
+        </div>
+        <div class="tip">
+            <span class="tip-bullet">2.</span>
+            <span><strong>The Corner Pixel:</strong> Background removal targets the color of the <strong>top-left pixel</strong>. Ensure your subject doesn't touch that corner.</span>
+        </div>
+        <div class="tip">
+            <span class="tip-bullet">3.</span>
+            <span><strong>Center Your Subject:</strong> The app crops from the center to a square. Tight shots of single objects work best.</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const upload = document.getElementById('upload');
+    const removeBg = document.getElementById('removeBg');
+    const tolerance = document.getElementById('tolerance');
+    const fileNameInput = document.getElementById('fileName');
+    let imgSource = null;
+    let selectedIdx = 0;
+
+    const modes = [
+        { f: 'brightness(1) contrast(1.1) saturate(1.1)' },
+        { f: 'brightness(1.1) contrast(2.4) saturate(0.8)' },
+        { f: 'brightness(1) contrast(1.4) saturate(2.8)' }
+    ];
+
+    function setMode(i) {
+        selectedIdx = i;
+        document.querySelectorAll('.version').forEach((v, idx) => v.classList.toggle('selected', idx === i));
+    }
+
+    function draw() {
+        if (!imgSource) return;
+        modes.forEach((mode, i) => {
+            const canvas = document.getElementById('c' + i);
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.clearRect(0, 0, 16, 16);
+            ctx.filter = mode.f;
+            ctx.imageSmoothingEnabled = false;
+            const size = Math.min(imgSource.width, imgSource.height);
+            ctx.drawImage(imgSource, (imgSource.width-size)/2, (imgSource.height-size)/2, size, size, 0, 0, 16, 16);
+            
+            if (removeBg.checked) {
+                const imgData = ctx.getImageData(0, 0, 16, 16);
+                const d = imgData.data;
+                const rR = d[0], gR = d[1], bR = d[2];
+                const tol = parseInt(tolerance.value);
+                for (let j = 0; j < d.length; j += 4) {
+                    if (Math.abs(d[j]-rR) + Math.abs(d[j+1]-gR) + Math.abs(d[j+2]-bR) < tol) d[j+3] = 0;
+                }
+                ctx.filter = 'none';
+                ctx.putImageData(imgData, 0, 0);
+            }
+        });
+    }
+
+    upload.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        fileNameInput.value = file.name.split('.').slice(0, -1).join('.');
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            imgSource = new Image();
+            imgSource.onload = draw;
+            imgSource.src = f.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    [removeBg, tolerance].forEach(el => el.oninput = draw);
+    
+    document.getElementById('download').onclick = () => {
+        const link = document.createElement('a');
+        let name = fileNameInput.value.trim() || 'yoto-icon';
+        link.download = name + '.png';
+        link.href = document.getElementById('c' + selectedIdx).toDataURL();
+        link.click();
+    };
+</script>
+</body>
+</html>
